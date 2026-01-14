@@ -1,0 +1,19 @@
+package com.example.news24tnnapp.service;
+import com.example.news24tnnapp.model.request.NewsRequest;
+import com.example.news24tnnapp.model.response.NewsResponse;
+import org.springframework.data.domain.Page;
+
+import java.util.List;
+
+public interface NewsService {
+    NewsResponse createNews(NewsRequest request);
+
+    // ID-yə görə xəbər (Baxış sayını artırmaqla)
+    NewsResponse getNewsById(Long id);
+    // Bütün xəbərləri gətirmək (Səhifələnmiş)
+    Page<NewsResponse> getAllNews(int page, int size);
+    NewsResponse updateNews(Long id, NewsRequest request);
+    // Kateqoriyaya görə səhifələnmiş xəbərlər (Lazy Load üçün)
+    Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size);
+    void deleteNews(Long id);
+}

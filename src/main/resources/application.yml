@@ -1,0 +1,25 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /news-24tnn-app
+
+spring:
+  application:
+    name: News24TNNApp
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/news24tnn_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        type:
+          json_format_mapper: org.hibernate.type.format.jackson.JacksonJsonFormatMapper
+file:
+  upload-dir: uploads
+  allowed-types: image/jpeg,image/png,image/gif,video/mp4
