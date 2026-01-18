@@ -39,9 +39,12 @@ dependencies {
     implementation 'org.apache.tika:tika-core:3.2.2'
     // JSON mapping üçün mütləq lazımdır
     implementation 'com.fasterxml.jackson.core:jackson-databind'
-
-    // Əgər Java 8 date/time istifadə edirsənsə (LocalDateTime üçün)
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.5'
 }
 
 tasks.named('test') {
