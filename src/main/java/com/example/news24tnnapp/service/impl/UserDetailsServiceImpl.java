@@ -18,7 +18,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         if ("admin".equals(username)) {
             return org.springframework.security.core.userdetails.User.builder()
                     .username("admin")
-                    .password("admin") // Bu hissə ApplicationConfig-də həll olunacaq, burda sadəcə logic qalır
+                    .password("$2a$10$g.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.z.1.2.3.4.5.6") // Bu hissə ApplicationConfig-də həll olunacaq, burda sadəcə logic qalır
                     .roles("ADMIN")
                     .build();
         }

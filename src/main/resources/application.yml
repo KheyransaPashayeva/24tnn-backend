@@ -7,11 +7,9 @@ spring:
   application:
     name: News24TNNApp
   datasource:
-    # DİQQƏT: Bayaq 'news_db' demişdin, burda 'news24tnn_db' yazılıb.
-    # PostgreSQL-də hansı adda baza yaratmısansa, onu saxla.
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/news24tnn_db}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres} # Öz şifrəni bura yazarsan (əgər fərqlidirsə)
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -24,17 +22,16 @@ spring:
         type:
           json_format_mapper: org.hibernate.type.format.jackson.JacksonJsonFormatMapper
 
-# -----------------------------------------------------------
-# JWT SECURITY KONFİQURASİYASI (Bunu mütləq əlavə etməlisən)
-# -----------------------------------------------------------
 application:
   security:
     jwt:
-      # Bu 256-bitlik güclü bir açardır (HS256 üçün uyğundur)
       secret-key: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-      expiration: 86400000 # 24 saat (millisaniyə ilə: 24 * 60 * 60 * 1000)
-
+      expiration: 86400000
 # FAYL YÜKLƏMƏ TƏNZİMLƏMƏLƏRİ
 file:
   upload-dir: uploads
   allowed-types: image/jpeg,image/png,image/gif,video/mp4
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    operations-sorter: method
