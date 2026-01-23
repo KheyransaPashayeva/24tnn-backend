@@ -14,6 +14,7 @@ import org.mapstruct.ReportingPolicy;
 
 public interface AstronavtikaMapper {
      AstronavtikaEntity toEntity(AstronavtikaRequest request);
+//     lll
 
      AstronavtikaResponse toResponse(AstronavtikaEntity entity);
 }
