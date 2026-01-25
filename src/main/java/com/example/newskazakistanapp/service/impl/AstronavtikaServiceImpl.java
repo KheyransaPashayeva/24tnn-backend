@@ -2,6 +2,7 @@ package com.example.newskazakistanapp.service.impl;
 
 import com.example.newskazakistanapp.dao.entity.AstronavtikaEntity;
 import com.example.newskazakistanapp.dao.repository.AstronavtikaRepository;
+import com.example.newskazakistanapp.exception.AstronavtikaNotFoundException;
 import com.example.newskazakistanapp.mapper.AstronavtikaMapper;
 import com.example.newskazakistanapp.model.request.AstronavtikaRequest;
 import java.util.List;
@@ -30,9 +31,9 @@ public class AstronavtikaServiceImpl implements AstronavtikaService {
 
     @Override
     public AstronavtikaResponse getById(Long id){
-        AstronavtikaEntity astronavtikaEntity = astronavtikaRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Astronavtika not found"));
-        return astronavtikaMapper.toResponse(astronavtikaEntity);
+        AstronavtikaEntity entity = astronavtikaRepository.findById(id)
+                .orElseThrow(() -> new AstronavtikaNotFoundException(id));
+        return astronavtikaMapper.toResponse(entity);
     }
 
     @Override
@@ -42,20 +43,19 @@ public class AstronavtikaServiceImpl implements AstronavtikaService {
     }
 
     @Override
-    public AstronavtikaResponse update(Long id, AstronavtikaRequest request){
-        AstronavtikaEntity astronavtikaEntity =astronavtikaRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Astronavtika not found"));
+    public AstronavtikaResponse update(Long id, AstronavtikaRequest request) {
+        AstronavtikaEntity entity = astronavtikaRepository.findById(id)
+                .orElseThrow(() -> new AstronavtikaNotFoundException(id));
 
-        astronavtikaEntity.setName(request.getName());
-        astronavtikaEntity.setMission(request.getMission());
-        return astronavtikaMapper.toResponse(astronavtikaRepository.save(astronavtikaEntity));
+        astronavtikaMapper.updateEntityFromRequest(request, entity);
+
+        return astronavtikaMapper.toResponse(astronavtikaRepository.save(entity));
     }
 
     @Override
     public void delete(Long id){
         AstronavtikaEntity entity = astronavtikaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Astronavtika not found"));
+                .orElseThrow(() -> new AstronavtikaNotFoundException(id));
         astronavtikaRepository.delete(entity);
     }
-
 }

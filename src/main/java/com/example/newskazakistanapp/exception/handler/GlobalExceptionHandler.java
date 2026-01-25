@@ -1,5 +1,7 @@
 package com.example.newskazakistanapp.exception.handler;
 
+import com.example.newskazakistanapp.exception.AboutUsNotFoundException;
+import com.example.newskazakistanapp.exception.AstronavtikaNotFoundException;
 import com.example.newskazakistanapp.exception.NewsNotFoundException;
 import com.example.newskazakistanapp.model.dto.ErrorDto;
 import org.springframework.http.HttpStatus;
@@ -36,4 +38,25 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(error);
     }
+
+    @ExceptionHandler(AboutUsNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleAboutUsNotFound(AboutUsNotFoundException ex) {
+        ErrorDto error = new ErrorDto(
+                HttpStatus.NOT_FOUND.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(AstronavtikaNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleAstronavtikaNotFound(AstronavtikaNotFoundException ex) {
+        ErrorDto error = new ErrorDto(
+                HttpStatus.NOT_FOUND.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
 }

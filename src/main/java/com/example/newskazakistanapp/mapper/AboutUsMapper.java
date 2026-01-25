@@ -7,6 +7,8 @@ import com.example.newskazakistanapp.model.response.AboutUsResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.ReportingPolicy;
+import org.mapstruct.MappingTarget;
+
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,
@@ -16,5 +18,12 @@ import org.mapstruct.ReportingPolicy;
 public interface AboutUsMapper {
 AboutUsEntity toEntity(AboutUsRequest request);
 
+
 AboutUsResponse toResponse(AboutUsEntity entity);
+
+
+    void updateEntityFromRequest(
+            AboutUsRequest request,
+            @MappingTarget AboutUsEntity entity
+    );
 }
