@@ -37,7 +37,7 @@ public class AboutUsController {
     public ResponseEntity<AboutUsResponse> update(@PathVariable Long id, @RequestBody AboutUsRequest request){
         return ResponseEntity.ok(aboutUsService.update(id,request));
     }
-
+//      delete
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id){
         aboutUsService.delete(id);
