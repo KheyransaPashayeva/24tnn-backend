@@ -34,4 +34,6 @@ file:
 springdoc:
   api-docs:
     path: /v3/api-docs
-    operations-sorter: method
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true

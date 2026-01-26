@@ -2,8 +2,10 @@ package com.example.news24tnnapp.service.impl;
 
 import com.example.news24tnnapp.dao.entity.Category;
 import com.example.news24tnnapp.dao.entity.News;
+import com.example.news24tnnapp.dao.entity.User;
 import com.example.news24tnnapp.dao.repository.CategoryRepository;
 import com.example.news24tnnapp.dao.repository.NewsRepository;
+import com.example.news24tnnapp.dao.repository.UserRepository;
 import com.example.news24tnnapp.exception.NewsNotFoundException;
 import com.example.news24tnnapp.mapper.NewsMapper;
 import com.example.news24tnnapp.model.request.NewsRequest;
@@ -13,12 +15,17 @@ import com.example.news24tnnapp.service.NewsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import com.example.news24tnnapp.dao.entity.Media;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 
@@ -29,21 +36,34 @@ public class NewsServiceImpl implements NewsService {
 
     private final NewsRepository newsRepository;
     private final CategoryRepository categoryRepository;
+    private final UserRepository userRepository;
     private final NewsMapper newsMapper;
     private final FileService fileService;
 
     @Override
     @Transactional
     public NewsResponse createNews(NewsRequest request) {
-        log.info("Yeni xəbər yaradılır: {}", request.getTitle());
+        // Logda artıq Map olduğu üçün sadəcə "yaradılır" yazırıq
+        log.info("Yeni xəbər yaradılır...");
 
+        // 1. Author-u (Müəllifi) Token-dən tapırıq
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User author = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("İstifadəçi tapılmadı: " + username));
+
+        // 2. Kateqoriyanı tapırıq
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new NewsNotFoundException("Kateqoriya tapılmadı! ID: " + request.getCategoryId()));
 
+        // 3. Entity yaradılır (Mapper title/content Map-lərini avtomatik ötürür)
         News news = newsMapper.toEntity(request);
+
+        // 4. Əlaqələri qururuq
         news.setCategory(category);
+        news.setAuthor(author);
         news.setViewCount(0L);
 
+        // 5. Mediaları və Linkləri əlavə edirik
         handleMediaLinks(request, news);
 
         News savedNews = newsRepository.save(news);
@@ -58,8 +78,15 @@ public class NewsServiceImpl implements NewsService {
         News news = newsRepository.findById(id)
                 .orElseThrow(() -> new NewsNotFoundException("Göstərilən ID ilə xəbər tapılmadı: " + id));
 
-        // Baxış sayını atomik artırırıq
-        news.setViewCount(news.getViewCount() + 1);
+        // --- YENİ: PREMIUM YOXLAMASI (Access Control) ---
+        if (news.isPaid()) {
+            checkUserAccess(news);
+        }
+
+        // Baxış sayını artırırıq
+        news.incrementViewCount(); // Entity-dəki metodu işlədirik
+
+        // Save etməyə ehtiyac yoxdur, @Transactional avtomatik update edəcək (Dirty Checking)
 
         return newsMapper.toResponse(news);
     }
@@ -67,11 +94,9 @@ public class NewsServiceImpl implements NewsService {
     @Override
     @Transactional(readOnly = true)
     public Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size) {
-        // Kateqoriyanın mövcudluğunu yoxla
         if (!categoryRepository.existsById(categoryId)) {
             throw new NewsNotFoundException("Kateqoriya tapılmadı! ID: " + categoryId);
         }
-
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
         return newsRepository.findAllByCategoryId(categoryId, pageable).map(newsMapper::toResponse);
     }
@@ -91,22 +116,23 @@ public class NewsServiceImpl implements NewsService {
         News news = newsRepository.findById(id)
                 .orElseThrow(() -> new NewsNotFoundException("Yenilənəcək xəbər tapılmadı! ID: " + id));
 
-        // Kateqoriya dəyişikliyini yoxla
+        // 1. Kateqoriya dəyişibsə yenilə
         if (!news.getCategory().getId().equals(request.getCategoryId())) {
             Category newCategory = categoryRepository.findById(request.getCategoryId())
                     .orElseThrow(() -> new NewsNotFoundException("Yeni kateqoriya tapılmadı! ID: " + request.getCategoryId()));
             news.setCategory(newCategory);
         }
 
-        // Sahələri yenilə
+        // 2. Map Sahələrini yenilə (Çoxdilli)
         news.setTitle(request.getTitle());
         news.setContent(request.getContent());
-        news.setAuthorName(request.getAuthorName());
-        news.setExtraFields(request.getExtraFields()); // JSONB birbaşa yenilənir
+        news.setExtraFields(request.getExtraFields());
+        news.setPaid(request.isPaid());
 
-        // Mediaları yenilə (Köhnələri silib yenilərini əlavə etmək üçün)
+
+        // 3. Mediaları yenilə
         if (request.getImageUrls() != null) {
-            news.getMediaList().clear();
+            news.getMediaList().clear(); // Köhnə siyahını təmizlə
             handleMediaLinks(request, news);
         }
 
@@ -116,13 +142,12 @@ public class NewsServiceImpl implements NewsService {
     @Override
     @Transactional
     public void deleteNews(Long id) {
-        log.warn("Xəbər və ona bağlı medialar silinir: ID {}", id);
+        log.warn("Xəbər silinir: ID {}", id);
 
-        // 1. Xəbəri və ona bağlı mediaları tapırıq
         News news = newsRepository.findById(id)
                 .orElseThrow(() -> new NewsNotFoundException("Silinəcək xəbər tapılmadı! ID: " + id));
 
-        // 2. Diskdəki fiziki faylları silirik
+        // Faylları diskdən sil
         if (news.getMediaList() != null) {
             for (Media media : news.getMediaList()) {
                 if (media.getFileName() != null) {
@@ -130,24 +155,49 @@ public class NewsServiceImpl implements NewsService {
                 }
             }
         }
-
-        // 3. Xəbəri bazadan silirik (OrphanRemoval sayəsində Media-lar da silinəcək)
         newsRepository.delete(news);
     }
 
-    // Təkrarçılığın qarşısını almaq üçün köməkçi metod
+    // --- KÖMƏKÇİ METODLAR ---
+
     private void handleMediaLinks(NewsRequest request, News news) {
+        // Əgər Request-də şəkil yoxdursa, heç nə etmə
         if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-            if (news.getMediaList() == null) news.setMediaList(new ArrayList<>());
+
+            if (news.getMediaList() == null) {
+                news.setMediaList(new ArrayList<>());
+            }
+
             for (String url : request.getImageUrls()) {
                 String fileName = url.substring(url.lastIndexOf("/") + 1);
+
                 Media media = Media.builder()
                         .fileUrl(url)
                         .fileName(fileName)
                         .fileType("IMAGE")
-                        .news(news)
                         .build();
-                news.getMediaList().add(media);
+                news.addMedia(media);
+            }
+        }
+    }
+
+    // Premium xəbər yoxlaması
+    private void checkUserAccess(News news) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        // 1. Login olmayıb? -> 401 Unauthorized
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Bu xəbəri oxumaq üçün giriş etməlisiniz!");
+        }
+
+        // 2. Login olub, amma abunə deyil? -> 403 Forbidden
+        if (auth.getPrincipal() instanceof UserDetails) {
+            String username = ((UserDetails) auth.getPrincipal()).getUsername();
+            User user = userRepository.findByUsername(username).orElseThrow();
+
+            // User entity-dəki isSubscriber sahəsini yoxlayırıq
+            if (!user.isSubscriber()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bu xəbər yalnız abunəçilər üçündür!");
             }
         }
     }

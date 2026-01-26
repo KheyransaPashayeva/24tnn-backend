@@ -2,15 +2,13 @@ package com.example.news24tnnapp.dao.entity;
 
 import com.example.news24tnnapp.model.enums.Role;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 
 @Entity
 @Table(name = "users")
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,4 +26,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+    @Column(nullable = false)
+    @Builder.Default // Lombok Builder işlədəndə default dəyəri tanıması üçün vacibdir!
+    private boolean isSubscriber = false;
 }

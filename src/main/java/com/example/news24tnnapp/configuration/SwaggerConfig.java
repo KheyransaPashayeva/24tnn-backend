@@ -1,41 +1,41 @@
 package com.example.news24tnnapp.configuration;
-
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
-import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
-import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 
-    @Configuration
-    @SecurityScheme(
-            name = "Authorization",
-            type = SecuritySchemeType.HTTP,
-            scheme = "bearer",
-            bearerFormat = "JWT",
-            in = SecuritySchemeIn.HEADER
-    )
 
-    public class SwaggerConfig {
+@Configuration
+public class SwaggerConfig {
 
-        @Bean
-        public OpenAPI customOpenAPI() {
-            Contact contact = new Contact();
-            contact.setEmail("admin@gmail.com");
-            contact.setName("123456");
 
-            Info info = new Info().
-                    title("admin").
-                    version("1.0").
-                    contact(contact).
-                    description("This Api exposes endpoints to manage tutorials.");
-            return new OpenAPI()
-                    .info(info)
-                    .addSecurityItem(new io.swagger.v3.oas.models.security.SecurityRequirement().addList("Authorization"));
-        }
+    @Bean
+    public OpenAPI customOpenAPI() {
+        String securitySchemeName = "bearerAuth";
+
+        return new OpenAPI()
+                .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
+                .components(new Components()
+                        .addSecuritySchemes(securitySchemeName,
+                                new SecurityScheme()
+                                        .name(securitySchemeName)
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")
+                        ))
+                .info(new Info()
+                        .title("News 24 TNN API")
+                        .version("1.0")
+                        .description("News App üçün API dokumentasiyası")
+                        .contact(new Contact()
+                                .name("Admin")
+                                .email("admin@gmail.com")
+                        )
+                );
     }
-
+}

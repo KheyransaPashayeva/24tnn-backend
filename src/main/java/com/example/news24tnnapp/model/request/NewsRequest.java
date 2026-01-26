@@ -7,10 +7,12 @@ import java.util.Map;
 
 @Data
 public class NewsRequest {
-    private String title;
-    private String content;
+    private Map<String, String> title;
+    private Map<String, String> content;
     private Long categoryId;
-    private String authorName;
     private List<String> imageUrls;
-    private Map<String, Object> extraFields; // Dinamik JSONB datası
+
+    private Map<String, Object> extraFields;
+
+ private boolean isPaid; // Dinamik JSONB datası
 }

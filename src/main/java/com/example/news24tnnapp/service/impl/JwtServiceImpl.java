@@ -30,7 +30,7 @@ public class JwtServiceImpl implements JwtService {
         return generateToken(userDetails.getUsername());
     }
 
-    // Köməkçi metod (Interface-də olmağına ehtiyac yoxdur, amma rahatlıq üçün bura qoydum)
+
     public String generateToken(String username) {
         return Jwts.builder()
                 .subject(username)

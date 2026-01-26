@@ -18,14 +18,14 @@ import java.util.List;
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface NewsMapper {
 
-    // 1. Request -> Entity (Xəbər yaradanda)
-    // CategoryId-ni Service-də özümüz tapıb set edəcəyimiz üçün burada ignore edirik
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "author", ignore = true) // Author-u Service-də set edəcəyik
     @Mapping(target = "category", ignore = true)
-    @Mapping(target = "mediaList", ignore = true)
-    News toEntity(NewsRequest newsRequest);
+    News toEntity(NewsRequest request);
 
     // 2. Entity -> Response (Xəbər göstərəndə)
     // Entity içindəki Category obyektindən "name" sahəsini götürüb Response-dakı "categoryName"-ə qoyur
+    @Mapping(source = "author.name", target = "authorName")
     @Mapping(source = "category.name", target = "categoryName")
     NewsResponse toResponse(News news);
 

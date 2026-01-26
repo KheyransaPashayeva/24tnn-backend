@@ -9,12 +9,14 @@ import java.util.Map;
 @Data
 public class NewsResponse {
     private Long id;
-    private String title;
-    private String content;
+    private Map<String, String> title;
+    private Map<String, String> content;
+    private String categoryName;
+
+    // Entity-də User-dir, amma Response-da sadəcə adını qaytarırıq
     private String authorName;
-    private String categoryName; // ID yox, adını qaytarırıq ki, UI-da görünsün
-    private List<MediaResponse> mediaList;
-    private Map<String, Object> extraFields;
-    private LocalDateTime createdAt;
+
+    private String imageUrl;
     private Long viewCount;
+    private LocalDateTime createdAt;
 }

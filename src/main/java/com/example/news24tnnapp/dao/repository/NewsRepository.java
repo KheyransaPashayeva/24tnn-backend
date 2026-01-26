@@ -21,4 +21,12 @@ public interface NewsRepository extends JpaRepository<News, Long> {
     @Query(value = "SELECT * FROM news n WHERE n.category_id = :catId AND n.extra_fields ->> 'subCategory' = :subCat",
             nativeQuery = true)
     Page<News> findBySubCategory(@Param("catId") Long catId, @Param("subCat") String subCat, Pageable pageable);
+    @Query(value = """
+        SELECT * FROM news n 
+        WHERE 
+        n.title ->> 'az' ILIKE %:keyword% OR 
+        n.title ->> 'en' ILIKE %:keyword% OR 
+        n.title ->> 'uz' ILIKE %:keyword%
+        """, nativeQuery = true)
+    List<News> searchByKeyword(@Param("keyword") String keyword);
 }

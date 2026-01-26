@@ -7,29 +7,45 @@ import org.hibernate.annotations.Type;
 import org.hibernate.type.SqlTypes;
 
 import java.util.List;
+import java.util.Map;
 
 @Entity
-@Table(name = "categories")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "categories")
 public class Category {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
 
-    @Column(unique = true, nullable = false)
-    private String name; // Məsələn: "POLITICS", "OYUNLAR", "ASTRONAVTIKA"
+        // YENİ: Çoxdilli Kateqoriya adı
+        // Bazada: {"az": "Siyasət", "en": "Politics", "uz": "Siyosat"}
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "jsonb")
+        private Map<String, String> name;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
-    // Bu sahə Admin Paneli idarə edir.
-    // Məsələn, "OYUNLAR" üçün: ["subCategory", "rating", "platform"]
-    private List<String> requiredFields;
+        // Alt kateqoriya məntiqi üçün (Məs: Elektronika -> Telefon)
+        // Əgər bu null-dırsa, deməli Ana Kateqoriyadır
+        @ManyToOne
+        @JoinColumn(name = "parent_id")
+        private Category parent;
 
-    @OneToMany(mappedBy = "category")
-    private List<News> news;
-}
+        // Bu kateqoriyaya məxsus xəbərlər
+        @OneToMany(mappedBy = "category")
+        private List<News> news;
+
+        // Bu kateqoriyaya məxsus məhsullar (Telefonlar, Maşınlar)
+        @OneToMany(mappedBy = "category")
+        private List<Product> products;
+
+        // Admin Panel qaydaları (Dəyişmədi)
+        // Məs: Telefon üçün -> ["ram", "color", "storage"]
+        @JdbcTypeCode(SqlTypes.JSON)
+        @Column(columnDefinition = "jsonb")
+        private List<String> requiredFields;
+    }
+

@@ -27,7 +27,6 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
-    // Əgər UserMapper istifadə edirsənsə:
      private final UserMapper userMapper;
 
     @Override
