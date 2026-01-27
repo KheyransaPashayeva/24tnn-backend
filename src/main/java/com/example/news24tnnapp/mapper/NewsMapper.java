@@ -25,7 +25,7 @@ public interface NewsMapper {
 
     // 2. Entity -> Response (Xəbər göstərəndə)
     // Entity içindəki Category obyektindən "name" sahəsini götürüb Response-dakı "categoryName"-ə qoyur
-    @Mapping(source = "author.name", target = "authorName")
+    @Mapping(source = "author.username", target = "authorName")
     @Mapping(source = "category.name", target = "categoryName")
     NewsResponse toResponse(News news);
 

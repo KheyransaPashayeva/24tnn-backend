@@ -3,6 +3,7 @@ package com.example.news24tnnapp.mapper;
 import com.example.news24tnnapp.dao.entity.Category;
 import com.example.news24tnnapp.model.request.CategoryRequest;
 import com.example.news24tnnapp.model.response.CategoryResponse;
+import com.example.news24tnnapp.model.response.CategoryShortResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -36,4 +37,9 @@ public interface CategoryMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "parent", ignore = true)
     void updateEntityFromRequest(CategoryRequest request, @MappingTarget Category category);
+
+    CategoryShortResponse toShortResponse(Category category);
+
+    // List üçün
+    List<CategoryShortResponse> toShortResponseList(List<Category> categories);
 }

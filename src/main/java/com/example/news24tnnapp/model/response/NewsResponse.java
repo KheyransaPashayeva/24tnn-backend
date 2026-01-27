@@ -11,7 +11,7 @@ public class NewsResponse {
     private Long id;
     private Map<String, String> title;
     private Map<String, String> content;
-    private String categoryName;
+    private Map<String, String> categoryName;
 
     // Entity-də User-dir, amma Response-da sadəcə adını qaytarırıq
     private String authorName;

@@ -6,6 +6,7 @@ import com.example.news24tnnapp.exception.CategoryNotFoundException;
 import com.example.news24tnnapp.mapper.CategoryMapper;
 import com.example.news24tnnapp.model.request.CategoryRequest;
 import com.example.news24tnnapp.model.response.CategoryResponse;
+import com.example.news24tnnapp.model.response.CategoryShortResponse;
 import com.example.news24tnnapp.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -89,6 +90,13 @@ public class CategoryServiceImpl implements CategoryService {
         // QEYD: Əgər bu kateqoriyanın alt kateqoriyaları varsa,
         // Verilənlər bazasından asılı olaraq xəta verə bilər (ConstraintViolation).
         categoryRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CategoryShortResponse> getAllCategoriesShort() {
+        List<Category> categories = categoryRepository.findAll();
+        return categoryMapper.toShortResponseList(categories);
     }
 
 

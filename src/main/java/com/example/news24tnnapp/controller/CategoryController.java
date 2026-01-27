@@ -2,6 +2,7 @@ package com.example.news24tnnapp.controller;
 
 import com.example.news24tnnapp.model.request.CategoryRequest;
 import com.example.news24tnnapp.model.response.CategoryResponse;
+import com.example.news24tnnapp.model.response.CategoryShortResponse;
 import com.example.news24tnnapp.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -45,5 +46,11 @@ public class CategoryController {
         categoryService.deleteCategory(id);
         // 204 No Content - Uğurlu silinmə üçün ən ideal statusdur
         return ResponseEntity.noContent().build();
+    }
+
+    // URL: GET /api/v1/categories/short
+    @GetMapping("/short")
+    public ResponseEntity<List<CategoryShortResponse>> getAllCategoriesShort() {
+        return ResponseEntity.ok(categoryService.getAllCategoriesShort());
     }
 }
