@@ -62,7 +62,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AstronavtikaController {
 
-
     private final NewsService newsService;
 
     /** Son kosmik xəbərlər – xeberdən gəlir: şəkil, title, description (üç dilli) */
