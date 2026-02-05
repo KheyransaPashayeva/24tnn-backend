@@ -4,5 +4,7 @@ public enum Category {
     ECONOMY,
     SPORT,
     CULTURE,
-    TECHNOLOGY
+    TECHNOLOGY,
+    KOSMIK_XEBER,
+    KOSMIK_FAKT
 }

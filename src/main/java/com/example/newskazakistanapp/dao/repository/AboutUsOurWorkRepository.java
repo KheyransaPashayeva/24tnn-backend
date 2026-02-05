@@ -1,0 +1,12 @@
+
+package com.example.newskazakistanapp.dao.repository;
+
+import com.example.newskazakistanapp.dao.entity.AboutUsOurWorkEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface AboutUsOurWorkRepository extends JpaRepository<AboutUsOurWorkEntity, Long> {
+
+    List<AboutUsOurWorkEntity> findAllByOrderBySortOrderAsc();
+}

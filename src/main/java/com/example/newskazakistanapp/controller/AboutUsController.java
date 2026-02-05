@@ -1,3 +1,4 @@
+
 package com.example.newskazakistanapp.controller;
 
 
@@ -17,6 +18,12 @@ import java.util.List;
 public class AboutUsController {
 
     private final AboutUsService aboutUsService;
+
+
+    @GetMapping("/info")
+    public ResponseEntity<AboutUsResponse> getInfo() {
+        return ResponseEntity.ok(aboutUsService.getInfo());
+    }
 
     @GetMapping
     public ResponseEntity<List<AboutUsResponse>> getAll(){
