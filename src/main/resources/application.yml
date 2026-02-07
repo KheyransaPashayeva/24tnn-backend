@@ -22,8 +22,6 @@ spring:
         type:
           json_format_mapper: org.hibernate.type.format.jackson.JacksonJsonFormatMapper
 
-  # --- DÜZƏLİŞ BURADADIR ---
-  # 'mail' hissəsini 'spring' blokunun içinə saldıq (2 boşluq sağa çəkdik)
   mail:
     host: smtp.gmail.com
     port: 587
