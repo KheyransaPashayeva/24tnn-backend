@@ -1,5 +1,6 @@
 package com.example.news24tnnapp.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.data.domain.Page;
 import com.example.news24tnnapp.model.request.NewsRequest;
 import com.example.news24tnnapp.model.response.NewsResponse;
@@ -25,6 +26,7 @@ public class NewsController {
 
     // 2. ID-yə görə xəbər gətirmək (Həm də baxış sayını artırır)
     @GetMapping("/{id}")
+    @Operation(summary = "Xəbəri oxu (Detallı)", description = "Xəbərin bütün detallarını gətirir və baxış sayını artırır.")
     public ResponseEntity<NewsResponse> getNewsById(@PathVariable Long id) {
         return ResponseEntity.ok(newsService.getNewsById(id));
     }
@@ -39,11 +41,16 @@ public class NewsController {
 
     // 4. Kateqoriyaya görə xəbərləri gətirmək (Səhifələmə ilə)
     @GetMapping("/category/{categoryId}")
-    public ResponseEntity<Page<NewsResponse>> getNewsByCategory(
+    public ResponseEntity<List<NewsResponse>> getNewsByCategory(
             @PathVariable Long categoryId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(newsService.getNewsByCategory(categoryId, page, size));
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "false") boolean recursive // <--- Controller-dən gələn
+    ) {
+        // Service-ə ötürürük
+        Page<NewsResponse> result = newsService.getNewsByCategory(categoryId, page, size, recursive);
+
+        return ResponseEntity.ok(result.getContent());
     }
 
     // 5. Xəbəri yeniləmək
@@ -58,5 +65,29 @@ public class NewsController {
         newsService.deleteNews(id);
         return ResponseEntity.noContent().build();
     }
+    // URL: GET /api/v1/news/latest?limit=3
+    @GetMapping("/latest")
+    @Operation(summary = "Ən son xəbərlər", description = "Bütün kateqoriyalardan qarışıq ən son yüklənən xəbərləri gətirir.")
+    public ResponseEntity<List<NewsResponse>> getLatestNews(
+            @RequestParam(defaultValue = "3") int limit) { // Default 3 dənə gətirsin
 
+        return ResponseEntity.ok(newsService.getLatestNews(limit));
+    }
+
+    // URL: GET /api/v1/news/{id}/similar?limit=3
+    @GetMapping("/{id}/similar")
+    @Operation(summary = "Oxşar Xəbərlər", description = "Hazırkı xəbərlə eyni kateqoriyada olan digər xəbərləri gətirir (Hazırkı xəbər istisna olmaqla).")
+    public ResponseEntity<List<NewsResponse>> getSimilarNews(
+            @PathVariable Long id,                   // Hazırkı xəbərin ID-si
+            @RequestParam(defaultValue = "3") int limit // Neçə dənə gəlsin? (Default 3)
+    ) {
+        return ResponseEntity.ok(newsService.getSimilarNews(id, limit));
+    }
+    @GetMapping("/search")
+    @Operation(summary = "Xəbər Axtarışı", description = "Başlıqlarda (az, en, uz) açar sözü axtarır.")
+    public ResponseEntity<List<NewsResponse>> searchNews(
+            @RequestParam String keyword // URL-də ?keyword=... kimi gələcək
+    ) {
+        return ResponseEntity.ok(newsService.searchNews(keyword));
+    }
 }

@@ -69,7 +69,10 @@ public class News {
 
     // Media əlavə etmək üçün köməkçi metod (Relation-ı qorumaq üçün)
     public void addMedia(Media media) {
-        mediaList.add(media);
+        if (this.mediaList == null) {
+            this.mediaList = new ArrayList<>();
+        }
+        this.mediaList.add(media);
         media.setNews(this);
     }
 }

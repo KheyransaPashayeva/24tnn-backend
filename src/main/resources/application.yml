@@ -18,22 +18,44 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       hibernate:
-        format_sql: true # SQL sorğularını oxunaqlı formada göstərir
+        format_sql: true
         type:
           json_format_mapper: org.hibernate.type.format.jackson.JacksonJsonFormatMapper
+
+  # --- DÜZƏLİŞ BURADADIR ---
+  # 'mail' hissəsini 'spring' blokunun içinə saldıq (2 boşluq sağa çəkdik)
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: xeyransa.pashayeva@gmail.com
+    password: idzk szyb nmmh jnmh
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  # -------------------------
 
 application:
   security:
     jwt:
       secret-key: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
       expiration: 86400000
+
 # FAYL YÜKLƏMƏ TƏNZİMLƏMƏLƏRİ
 file:
   upload-dir: uploads
   allowed-types: image/jpeg,image/png,image/gif,video/mp4
+
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
     disable-swagger-default-url: true
+
+# Adminin emaili (Bildiriş hara getsin?)
+app:
+  admin:
+    email: kheyransa.pashayeva@gmail.com

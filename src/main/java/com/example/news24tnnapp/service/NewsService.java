@@ -14,6 +14,9 @@ public interface NewsService {
     Page<NewsResponse> getAllNews(int page, int size);
     NewsResponse updateNews(Long id, NewsRequest request);
     // Kateqoriyaya görə səhifələnmiş xəbərlər (Lazy Load üçün)
-    Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size);
+    Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size,boolean includeSubCategories);
     void deleteNews(Long id);
+    List<NewsResponse> getLatestNews(int limit);
+    List<NewsResponse> getSimilarNews(Long currentNewsId, int limit);
+    List<NewsResponse> searchNews(String keyword);
 }

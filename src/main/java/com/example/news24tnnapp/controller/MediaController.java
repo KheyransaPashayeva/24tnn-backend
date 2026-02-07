@@ -2,6 +2,7 @@ package com.example.news24tnnapp.controller;
 
 import com.example.news24tnnapp.service.FileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,8 +18,8 @@ public class MediaController {
 
         private final FileService fileService;
 
-        @PostMapping("/upload")
-        public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
             // 1. Faylı diskə yaz və adını götür
             String fileName = fileService.saveFile(file);
 

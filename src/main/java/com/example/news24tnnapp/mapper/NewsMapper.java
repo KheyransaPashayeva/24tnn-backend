@@ -5,10 +5,7 @@ import com.example.news24tnnapp.dao.entity.News;
 import com.example.news24tnnapp.model.request.NewsRequest;
 import com.example.news24tnnapp.model.response.MediaResponse;
 import com.example.news24tnnapp.model.response.NewsResponse;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingConstants;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 import java.util.List;
 
@@ -27,9 +24,18 @@ public interface NewsMapper {
     // Entity içindəki Category obyektindən "name" sahəsini götürüb Response-dakı "categoryName"-ə qoyur
     @Mapping(source = "author.username", target = "authorName")
     @Mapping(source = "category.name", target = "categoryName")
+    @Mapping(target = "imageUrl", source = "mediaList", qualifiedByName = "getFirstImage")
     NewsResponse toResponse(News news);
 
     // 3. Siyahı şəklində qaytarmaq üçün (Bütün xəbərlər siyahısı)
     List<NewsResponse> toResponseList(List<News> newsList);
     MediaResponse toMediaResponse(Media media);
+    // Bu metod Media siyahısına baxır və birincinin URL-ini qaytarır
+    @Named("getFirstImage")
+    default String getFirstImage(List<Media> mediaList) {
+        if (mediaList == null || mediaList.isEmpty()) {
+            return null;
+        }
+        return mediaList.get(0).getFileUrl();
+    }
 }

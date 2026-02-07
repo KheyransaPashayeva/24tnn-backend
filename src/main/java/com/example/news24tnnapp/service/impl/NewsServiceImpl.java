@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -93,12 +94,25 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size) {
+    public Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size,boolean includeSubCategories) {
+// Kateqoriya yoxdursa xəta at
         if (!categoryRepository.existsById(categoryId)) {
             throw new NewsNotFoundException("Kateqoriya tapılmadı! ID: " + categoryId);
         }
+
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        return newsRepository.findAllByCategoryId(categoryId, pageable).map(newsMapper::toResponse);
+
+        Page<News> newsPage;
+
+        if (includeSubCategories) {
+            // MƏNTİQ 1: "Yeni Oyunlar" bloku (Oyunlar + Strategiya + Puzzle qarışıq)
+            newsPage = newsRepository.findAllByCategoryIdOrParentId(categoryId, pageable);
+        } else {
+            // MƏNTİQ 2: "Strategiya" bloku (Yalnız Strategiya xəbərləri)
+            newsPage = newsRepository.findAllByCategoryId(categoryId, pageable);
+        }
+
+        return newsPage.map(newsMapper::toResponse);
     }
 
     @Override
@@ -200,5 +214,50 @@ public class NewsServiceImpl implements NewsService {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bu xəbər yalnız abunəçilər üçündür!");
             }
         }
+    }
+
+    //yeni xeberler siyahi
+    @Override
+    public List<NewsResponse> getLatestNews(int limit) {
+        // "createdAt" sahəsinə görə AZALAN (DESC) sıra ilə səhifələmə
+        Pageable pageable = PageRequest.of(0, limit, Sort.by("createdAt").descending());
+
+        // findAll metodu JpaRepository-də hazırdır, əlavə heç nə yazmağa ehtiyac yoxdur
+        Page<News> latestNewsPage = newsRepository.findAll(pageable);
+
+        return newsMapper.toResponseList(latestNewsPage.getContent());
+    }
+    @Override
+    public List<NewsResponse> getSimilarNews(Long currentNewsId, int limit) {
+        // 1. Hazırkı xəbəri tapırıq (Kateqoriyasını bilmək üçün)
+        News currentNews = newsRepository.findById(currentNewsId)
+                .orElseThrow(() -> new RuntimeException("Xəbər tapılmadı"));
+
+        // 2. Repository-dəki yeni metodumuzu çağırırıq
+        // Məqsəd: Eyni kateqoriya olsun, amma bu xəbərin özü gəlməsin.
+        Pageable pageable = PageRequest.of(0, limit, Sort.by("createdAt").descending());
+
+        Page<News> similarNews = newsRepository.findByCategoryIdAndIdNot(
+                currentNews.getCategory().getId(), // Kateqoriya ID
+                currentNewsId,                     // Hazırkı Xəbər ID (İstisna ediləcək)
+                pageable
+        );
+
+        return newsMapper.toResponseList(similarNews.getContent());
+    }
+
+
+    @Override
+    public List<NewsResponse> searchNews(String keyword) {
+        // Əgər boş axtarış gəlibsə, boş siyahı qaytar (Bazan yüklənməsin)
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return List.of();
+        }
+
+        // Repository-dən nəticələri çək
+        List<News> searchResults = newsRepository.searchByKeyword(keyword);
+
+        // Mapper ilə çevirib qaytar
+        return newsMapper.toResponseList(searchResults);
     }
 }

@@ -14,19 +14,29 @@ import java.util.List;
 @Repository
 public interface NewsRepository extends JpaRepository<News, Long> {
 
-    // Kateqoriyaya görə səhifələnmiş xəbərlər (Lazy Load üçün əsas metod)
+    // 1. Kateqoriyaya görə (Lazy Load)
     Page<News> findAllByCategoryId(Long categoryId, Pageable pageable);
 
-    // Əgər alt kateqoriya JSONB içindədirsə, belə bir axtarış:
+    // 2. Alt kateqoriya (JSONB)
     @Query(value = "SELECT * FROM news n WHERE n.category_id = :catId AND n.extra_fields ->> 'subCategory' = :subCat",
             nativeQuery = true)
     Page<News> findBySubCategory(@Param("catId") Long catId, @Param("subCat") String subCat, Pageable pageable);
+
+    // 3. Axtarış (JSONB - az, en, uz)
     @Query(value = """
         SELECT * FROM news n 
         WHERE 
-        n.title ->> 'az' ILIKE %:keyword% OR 
-        n.title ->> 'en' ILIKE %:keyword% OR 
-        n.title ->> 'uz' ILIKE %:keyword%
+        n.title ->> 'az' ILIKE CONCAT('%', :keyword, '%') OR 
+        n.title ->> 'en' ILIKE CONCAT('%', :keyword, '%') OR 
+        n.title ->> 'uz' ILIKE CONCAT('%', :keyword, '%')
         """, nativeQuery = true)
     List<News> searchByKeyword(@Param("keyword") String keyword);
+
+    // --- YENİ ƏLAVƏ (OXŞAR XƏBƏRLƏR ÜÇÜN) ---
+
+    // 4. Eyni kateqoriyadan olan, amma hazırkı xəbəri (excludedId) GƏTİRMƏYƏN metod
+    Page<News> findByCategoryIdAndIdNot(Long categoryId, Long excludedId, Pageable pageable);
+    @Query("SELECT n FROM News n WHERE n.category.id = :catId OR n.category.parent.id = :catId")
+    Page<News> findAllByCategoryIdOrParentId(@Param("catId") Long catId, Pageable pageable);
+
 }
