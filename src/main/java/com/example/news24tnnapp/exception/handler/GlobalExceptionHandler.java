@@ -4,7 +4,6 @@ import com.example.news24tnnapp.exception.*;
 import com.example.news24tnnapp.model.dto.ErrorDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -72,7 +71,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 
-
+    @ExceptionHandler(AboutUsNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleAboutUsNotFound(AboutUsNotFoundException ex) {
+        ErrorDto error = new ErrorDto(
+                HttpStatus.NOT_FOUND.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
     // 2. Ümumi Gözlənilməz Xətalar üçün (500)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorDto> handleGeneralException(Exception ex) {

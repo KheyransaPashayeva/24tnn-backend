@@ -19,4 +19,9 @@ public interface NewsService {
     List<NewsResponse> getLatestNews(int limit);
     List<NewsResponse> getSimilarNews(Long currentNewsId, int limit);
     List<NewsResponse> searchNews(String keyword);
+//    /** Son kosmik xəbərlər (news-dan, category = KOSMIK_XEBER) */
+//    List<NewsResponse> getLatestSpaceNews();
+//
+//    /** Kosmik faktlar (news-dan, category = KOSMIK_FAKT) */
+//    List<NewsResponse> getSpaceFacts();
 }

@@ -260,4 +260,5 @@ public class NewsServiceImpl implements NewsService {
         // Mapper ilə çevirib qaytar
         return newsMapper.toResponseList(searchResults);
     }
+
 }
