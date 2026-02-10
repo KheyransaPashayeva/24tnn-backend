@@ -10,6 +10,10 @@ import com.example.news24tnnapp.model.request.ProductRequest;
 import com.example.news24tnnapp.model.response.ProductResponse;
 import com.example.news24tnnapp.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,17 +53,25 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProductsCategoryAndBrand(Long categoryId, String brand) {
-        List<Product> products;
+    // DİQQƏT: List əvəzinə Page qaytarırıq, parametrə page və size gəlir
+    public Page<ProductResponse> getAllProductsCategoryAndBrand(Long categoryId, String brand, int page, int size, String sort) {
 
-        // Məntiq: Əgər Brend gəlibsə, ona görə də süzgəcdən keçir. Gəlməyibsə, yalnız kateqoriyaya bax.
+        // Sıralama məntiqi (Ucuzdan-bahaya və ya Yenidən-köhnəyə)
+        Sort sorting = Sort.by("id").descending(); // Default
+        if ("price_asc".equals(sort)) sorting = Sort.by("price").ascending();
+        if ("price_desc".equals(sort)) sorting = Sort.by("price").descending();
+
+        Pageable pageable = PageRequest.of(page, size, sorting);
+        Page<Product> productPage;
+
         if (brand != null && !brand.isBlank()) {
-            products = productRepository.findByCategoryIdAndBrand(categoryId, brand);
+            productPage = productRepository.findByCategoryIdAndBrand(categoryId, brand, pageable);
         } else {
-            products = productRepository.findByCategoryId(categoryId);
+            productPage = productRepository.findByCategoryId(categoryId, pageable);
         }
 
-        return productMapper.toResponseList(products);
+        // Page-i Response-a çevirmək
+        return productPage.map(productMapper::toResponse);
     }
 
     @Override
@@ -86,10 +98,16 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public List<ProductResponse> getProductsForComparison(List<Long> ids) {
         // Məntiq: Front-end bizə ID listi göndərir [1, 5, 8]. Biz onları tapırıq.
-        List<Product> products = productRepository.findAllById(ids);
 
-        if (products.isEmpty()) {
+        if (ids.size() > 4) {
+            throw new IllegalArgumentException("Müqayisə üçün maksimum 4 məhsul seçilə bilər!");
+        }
+        if (ids.isEmpty()) {
             throw new ProductNotFoundException("Müqayisə üçün heç bir məhsul tapılmadı!");
+        }
+        List<Product> products = productRepository.findAllById(ids);
+        if (products.isEmpty()) {
+            throw new ProductNotFoundException("Seçilən məhsullar tapılmadı!");
         }
 
         return productMapper.toResponseList(products);

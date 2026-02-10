@@ -8,7 +8,13 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @SpringBootApplication
 @EnableJpaAuditing
 @EnableAsync
-public class News24TNNAppApplication {
+public class
+
+
+
+
+
+News24TNNAppApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(News24TNNAppApplication.class, args);

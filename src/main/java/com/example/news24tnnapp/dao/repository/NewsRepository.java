@@ -1,6 +1,5 @@
 package com.example.news24tnnapp.dao.repository;
 
-import com.example.news24tnnapp.dao.entity.Category;
 import com.example.news24tnnapp.dao.entity.News;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;

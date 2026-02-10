@@ -4,6 +4,7 @@ import com.example.news24tnnapp.model.request.ProductRequest;
 import com.example.news24tnnapp.model.response.ProductResponse;
 import com.example.news24tnnapp.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,11 +37,16 @@ public class ProductController {
     // URL: GET /api/v1/products?categoryId=2&brand=Samsung
     // Və ya sadəcə: GET /api/v1/products?categoryId=2
     @GetMapping
-    @Operation(summary = "Məhsulları filtrələ", description = "Kateqoriya məcburidir, Brend seçilə bilər.")
-    public ResponseEntity<List<ProductResponse>> getAllProducts(
+    @Operation(summary = "Məhsulları Gətir", description = "Kateqoriya, Brend, Səhifələmə və Sıralama ilə")
+    public ResponseEntity<Page<ProductResponse>> getProducts(
             @RequestParam Long categoryId,
-            @RequestParam(required = false) String brand) {
-        return ResponseEntity.ok(productService.getAllProductsCategoryAndBrand(categoryId, brand));
+            @RequestParam(required = false) String brand,
+            @RequestParam(defaultValue = "0") int page,       // Default: 0-cı səhifə
+            @RequestParam(defaultValue = "10") int size,      // Default: 10 məhsul
+            @RequestParam(defaultValue = "id_desc") String sort // Default: Ən yenilər
+    ) {
+        // Service-in yeni metodunu çağırırıq
+        return ResponseEntity.ok(productService.getAllProductsCategoryAndBrand(categoryId, brand, page, size, sort));
     }
 
     // 4. MÜQAYİSƏ (Comparison)

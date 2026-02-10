@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.util.List;
 import java.util.Map;
 
 @Entity
@@ -45,4 +46,16 @@ public class Product {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
+
+        //  Əlavə şəkillər (Qalereya üçün)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> extraImages;
+
+    //  Endirimli qiymət (Məs: Köhnə qiymət 2000, Yeni 1800)
+    private Double discountPrice;
+
+    // Stokda varmı?
+    private Boolean inStock;
+
 }
