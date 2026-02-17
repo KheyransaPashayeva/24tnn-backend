@@ -21,11 +21,10 @@ spring:
         format_sql: true
         type:
           json_format_mapper: org.hibernate.type.format.jackson.JacksonJsonFormatMapper
-
   mail:
     host: smtp.gmail.com
     port: 587
-    username: xeyransa.pashayeva@gmail.com
+    username: ${MAIL_USERNAME:xeyransa.pashayeva@gmail.com}
     password: ${MAIL_PASSWORD}
     properties:
       mail:
@@ -33,13 +32,13 @@ spring:
           auth: true
           starttls:
             enable: true
-  # -------------------------
 
 application:
   security:
     jwt:
-      secret-key: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-      expiration: 86400000
+      # BASE64 və ya HEX qəbul olunur (JwtServiceImpl auto-detect edir)
+      secret-key: ${JWT_SECRET_KEY:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      expiration: ${JWT_EXPIRATION:86400000}
 
 # FAYL YÜKLƏMƏ TƏNZİMLƏMƏLƏRİ
 file:

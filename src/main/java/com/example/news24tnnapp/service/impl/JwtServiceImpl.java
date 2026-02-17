@@ -64,7 +64,41 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private SecretKey getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+        byte[] keyBytes = decodeSecretKey(secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    /**
+     * `application.security.jwt.secret-key` üçün həm BASE64, həm də HEX formatını qəbul edir.
+     * (Layihələrdə tez-tez secret HEX kimi verildiyi üçün runtime-da qırılmasın.)
+     */
+    private static byte[] decodeSecretKey(String key) {
+        if (key == null) {
+            throw new IllegalArgumentException("JWT secret-key is null");
+        }
+        String normalized = key.trim();
+        try {
+            return Decoders.BASE64.decode(normalized);
+        } catch (IllegalArgumentException ignored) {
+            return hexToBytes(normalized);
+        }
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        String normalized = hex.replace(" ", "");
+        if (normalized.length() % 2 != 0) {
+            throw new IllegalArgumentException("Invalid HEX secret-key length");
+        }
+        int len = normalized.length();
+        byte[] data = new byte[len / 2];
+        for (int i = 0; i < len; i += 2) {
+            int hi = Character.digit(normalized.charAt(i), 16);
+            int lo = Character.digit(normalized.charAt(i + 1), 16);
+            if (hi < 0 || lo < 0) {
+                throw new IllegalArgumentException("Invalid HEX secret-key character");
+            }
+            data[i / 2] = (byte) ((hi << 4) + lo);
+        }
+        return data;
     }
 }
