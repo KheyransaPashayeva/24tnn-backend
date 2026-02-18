@@ -2,6 +2,7 @@ package com.example.news24tnnapp.service.impl;
 
 import com.example.news24tnnapp.dao.entity.Planet;
 import com.example.news24tnnapp.dao.repository.PlanetRepository;
+import com.example.news24tnnapp.exception.PlanetNotFoundException;
 import com.example.news24tnnapp.mapper.PlanetMapper;
 import com.example.news24tnnapp.model.request.PlanetRequest;
 import com.example.news24tnnapp.model.response.PlanetResponse;
@@ -29,6 +30,13 @@ public class PlanetServiceImpl implements PlanetService {
         // Sıralı şəkildə gətiririk
         List<Planet> planets = planetRepository.findAllByOrderByOrderFromSunAsc();
         return planetMapper.toResponseList(planets);
+    }
+
+    @Override
+    public PlanetResponse getPlanetById(Long id) {
+        Planet planet = planetRepository.findById(id)
+                .orElseThrow(() -> new PlanetNotFoundException(id));
+        return planetMapper.toResponse(planet);
     }
 
     @Override

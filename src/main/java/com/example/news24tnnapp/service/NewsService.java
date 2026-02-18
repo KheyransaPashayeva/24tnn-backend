@@ -17,6 +17,7 @@ public interface NewsService {
     Page<NewsResponse> getNewsByCategory(Long categoryId, int page, int size,boolean includeSubCategories);
     void deleteNews(Long id);
     List<NewsResponse> getLatestNews(int limit);
+    List<NewsResponse> getLatestNewsByCategory(Long categoryId, int limit, boolean includeSubCategories);
     List<NewsResponse> getSimilarNews(Long currentNewsId, int limit);
     List<NewsResponse> searchNews(String keyword);
 //    /** Son kosmik xəbərlər (news-dan, category = KOSMIK_XEBER) */

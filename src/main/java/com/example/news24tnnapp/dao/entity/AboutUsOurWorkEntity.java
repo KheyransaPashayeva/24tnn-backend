@@ -3,8 +3,12 @@ package com.example.news24tnnapp.dao.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Haqqımızda – işimiz bölməsi (dinamik) */
 @Entity
@@ -20,22 +24,20 @@ public class AboutUsOurWorkEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "title_az")
-    private String titleAz;
-    @Column(name = "title_en")
-    private String titleEn;
-    @Column(name = "title_uz")
-    private String titleUz;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "title", columnDefinition = "jsonb", nullable = false)
+    @Builder.Default
+    private Map<String, String> title = new HashMap<>();
 
-    @Column(name = "description_az", columnDefinition = "TEXT")
-    private String descriptionAz;
-    @Column(name = "description_en", columnDefinition = "TEXT")
-    private String descriptionEn;
-    @Column(name = "description_uz", columnDefinition = "TEXT")
-    private String descriptionUz;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "description", columnDefinition = "jsonb", nullable = false)
+    @Builder.Default
+    private Map<String, String> description = new HashMap<>();
 
     private String imageUrl;
+    @Builder.Default
     private Integer sortOrder = 0;
 
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 }

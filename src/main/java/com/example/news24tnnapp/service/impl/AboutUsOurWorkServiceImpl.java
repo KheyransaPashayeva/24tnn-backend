@@ -9,9 +9,7 @@ import com.example.news24tnnapp.service.AboutUsOurWorkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -19,31 +17,11 @@ public class AboutUsOurWorkServiceImpl implements AboutUsOurWorkService {
 
     private final AboutUsOurWorkRepository repository;
 
-    private static String getOrNull(Map<String, String> map, String key) {
-        return map != null ? map.get(key) : null;
-    }
-
-    private static Map<String, String> titleMap(AboutUsOurWorkEntity e) {
-        Map<String, String> m = new HashMap<>();
-        m.put("az", e.getTitleAz());
-        m.put("en", e.getTitleEn());
-        m.put("uz", e.getTitleUz());
-        return m;
-    }
-
-    private static Map<String, String> descriptionMap(AboutUsOurWorkEntity e) {
-        Map<String, String> m = new HashMap<>();
-        m.put("az", e.getDescriptionAz());
-        m.put("en", e.getDescriptionEn());
-        m.put("uz", e.getDescriptionUz());
-        return m;
-    }
-
     private AboutUsOurWorkResponse toResponse(AboutUsOurWorkEntity e) {
         AboutUsOurWorkResponse r = new AboutUsOurWorkResponse();
         r.setId(e.getId());
-        r.setTitle(titleMap(e));
-        r.setDescription(descriptionMap(e));
+        r.setTitle(e.getTitle());
+        r.setDescription(e.getDescription());
         r.setImageUrl(e.getImageUrl());
         r.setSortOrder(e.getSortOrder());
         r.setCreatedAt(e.getCreatedAt());
@@ -67,12 +45,8 @@ public class AboutUsOurWorkServiceImpl implements AboutUsOurWorkService {
     @Override
     public AboutUsOurWorkResponse create(AboutUsOurWorkRequest request) {
         AboutUsOurWorkEntity e = new AboutUsOurWorkEntity();
-        e.setTitleAz(getOrNull(request.getTitle(), "az"));
-        e.setTitleEn(getOrNull(request.getTitle(), "en"));
-        e.setTitleUz(getOrNull(request.getTitle(), "uz"));
-        e.setDescriptionAz(getOrNull(request.getDescription(), "az"));
-        e.setDescriptionEn(getOrNull(request.getDescription(), "en"));
-        e.setDescriptionUz(getOrNull(request.getDescription(), "uz"));
+        e.setTitle(request.getTitle());
+        e.setDescription(request.getDescription());
         e.setImageUrl(request.getImageUrl());
         e.setSortOrder(request.getSortOrder() != null ? request.getSortOrder() : 0);
         return toResponse(repository.save(e));
@@ -82,14 +56,12 @@ public class AboutUsOurWorkServiceImpl implements AboutUsOurWorkService {
     public AboutUsOurWorkResponse update(Long id, AboutUsOurWorkRequest request) {
         AboutUsOurWorkEntity e = repository.findById(id)
                 .orElseThrow(() -> new AboutUsOurWorkNotFoundException(id));
-        e.setTitleAz(getOrNull(request.getTitle(), "az"));
-        e.setTitleEn(getOrNull(request.getTitle(), "en"));
-        e.setTitleUz(getOrNull(request.getTitle(), "uz"));
-        e.setDescriptionAz(getOrNull(request.getDescription(), "az"));
-        e.setDescriptionEn(getOrNull(request.getDescription(), "en"));
-        e.setDescriptionUz(getOrNull(request.getDescription(), "uz"));
-        e.setImageUrl(request.getImageUrl());
+
+        if (request.getTitle() != null) e.setTitle(request.getTitle());
+        if (request.getDescription() != null) e.setDescription(request.getDescription());
+        if (request.getImageUrl() != null) e.setImageUrl(request.getImageUrl());
         if (request.getSortOrder() != null) e.setSortOrder(request.getSortOrder());
+
         return toResponse(repository.save(e));
     }
 

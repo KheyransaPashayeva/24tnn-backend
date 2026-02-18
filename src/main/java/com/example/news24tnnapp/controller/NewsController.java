@@ -53,6 +53,17 @@ public class NewsController {
         return ResponseEntity.ok(result.getContent());
     }
 
+    // URL: GET /api/v1/news/category/{categoryId}/latest?limit=5&recursive=false
+    @GetMapping("/category/{categoryId}/latest")
+    @Operation(summary = "Kateqoriyadan ən son xəbərlər", description = "Astronavtika kimi səhifələr üçün kateqoriyadan ən son xəbərləri gətirir.")
+    public ResponseEntity<List<NewsResponse>> getLatestNewsByCategory(
+            @PathVariable Long categoryId,
+            @RequestParam(defaultValue = "3") int limit,
+            @RequestParam(defaultValue = "false") boolean recursive
+    ) {
+        return ResponseEntity.ok(newsService.getLatestNewsByCategory(categoryId, limit, recursive));
+    }
+
     // 5. Xəbəri yeniləmək
     @PutMapping("/{id}")
     public ResponseEntity<NewsResponse> updateNews(@PathVariable Long id, @RequestBody NewsRequest request) {

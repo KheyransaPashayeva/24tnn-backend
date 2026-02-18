@@ -43,8 +43,5 @@ import org.mapstruct.ReportingPolicy;
         unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
 public interface AboutUsMapper {
-
-    @org.mapstruct.Mapping(target = "title", ignore = true)
-    @org.mapstruct.Mapping(target = "description", ignore = true)
     AboutUsResponse toResponse(AboutUsEntity entity);
 }
