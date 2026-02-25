@@ -29,6 +29,7 @@ public interface NewsRepository extends JpaRepository<News, Long> {
         WHERE 
         n.title ->> 'az' ILIKE CONCAT('%', :keyword, '%') OR 
         n.title ->> 'en' ILIKE CONCAT('%', :keyword, '%') OR 
+        n.title ->> 'ru' ILIKE CONCAT('%', :keyword, '%') OR
         n.title ->> 'uz' ILIKE CONCAT('%', :keyword, '%')
         """, nativeQuery = true)
     List<News> searchByKeyword(@Param("keyword") String keyword);

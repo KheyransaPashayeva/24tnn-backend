@@ -33,10 +33,19 @@ public class Planet {
     // Planetin şəkli (3D model və ya PNG)
     private String imageUrl;
 
-    // Fiziki göstəricilər (String saxlayırıq ki, "150 mln km" yaza bilək)
-    private String distanceFromSun; // Məs: 149.6 million km
-    private String temperature;     // Məs: 15°C
-    private String mass;            // Məs: 5.972 × 10^24 kg
+    // Fiziki göstəricilər (çoxdilli) - JSONB
+    // Məs: {"az": "149.6 milyon km", "en": "149.6 million km", "uz": "..."}
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private Map<String, String> distanceFromSun;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private Map<String, String> temperature;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private Map<String, String> mass;
 
     // Günəşdən neçənci sırada yerləşir? (Sıralama üçün)
     @Column(name = "solar_order")

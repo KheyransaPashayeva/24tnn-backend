@@ -23,6 +23,12 @@ public class PlanetController {
         return ResponseEntity.ok(planetService.getAllPlanets());
     }
 
+    @GetMapping("/{id}")
+    @Operation(summary = "Planet Detal", description = "Planetə klik edəndə detalları gətirir.")
+    public ResponseEntity<PlanetResponse> getPlanetById(@PathVariable Long id) {
+        return ResponseEntity.ok(planetService.getPlanetById(id));
+    }
+
     @PostMapping
     @Operation(summary = "Planet Yarat", description = "Admin üçün planet əlavə etmək.")
     public ResponseEntity<Void> createPlanet(@RequestBody PlanetRequest request) {

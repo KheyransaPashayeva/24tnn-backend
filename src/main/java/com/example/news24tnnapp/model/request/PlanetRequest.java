@@ -8,8 +8,8 @@ public class PlanetRequest {
     private Map<String, String> name;
     private Map<String, String> description;
     private String imageUrl;
-    private String distanceFromSun;
-    private String temperature;
-    private String mass;
+    private Map<String, String> distanceFromSun;
+    private Map<String, String> temperature;
+    private Map<String, String> mass;
     private Integer orderFromSun;
 }

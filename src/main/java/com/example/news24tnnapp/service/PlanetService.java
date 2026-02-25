@@ -8,5 +8,6 @@ import java.util.List;
 public interface PlanetService {
     void createPlanet(PlanetRequest request);
     List<PlanetResponse> getAllPlanets();
+    PlanetResponse getPlanetById(Long id);
     void deletePlanet(Long id);
 }

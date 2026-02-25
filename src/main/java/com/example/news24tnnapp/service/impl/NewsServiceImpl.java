@@ -227,6 +227,25 @@ public class NewsServiceImpl implements NewsService {
 
         return newsMapper.toResponseList(latestNewsPage.getContent());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NewsResponse> getLatestNewsByCategory(Long categoryId, int limit, boolean includeSubCategories) {
+        if (!categoryRepository.existsById(categoryId)) {
+            throw new NewsNotFoundException("Kateqoriya tapılmadı! ID: " + categoryId);
+        }
+
+        Pageable pageable = PageRequest.of(0, limit, Sort.by("createdAt").descending());
+        Page<News> latest;
+
+        if (includeSubCategories) {
+            latest = newsRepository.findAllByCategoryIdOrParentId(categoryId, pageable);
+        } else {
+            latest = newsRepository.findAllByCategoryId(categoryId, pageable);
+        }
+
+        return newsMapper.toResponseList(latest.getContent());
+    }
     @Override
     public List<NewsResponse> getSimilarNews(Long currentNewsId, int limit) {
         // 1. Hazırkı xəbəri tapırıq (Kateqoriyasını bilmək üçün)
