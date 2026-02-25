@@ -24,6 +24,6 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     // Valideyninə görə alt kateqoriyaları gətir (Məs: Elektronika içindəki hər şeyi)
     List<Category> findByParentId(Long parentId);
     // Məntiq: Xəbərin kateqoriyası BU ID-dir VƏ YA Xəbərin kateqoriyasının PARENT-i BU ID-dir.
-
+    boolean existsByParentId(Long parentId);
 
 }

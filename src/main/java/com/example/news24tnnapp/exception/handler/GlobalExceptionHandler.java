@@ -80,6 +80,14 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
+
+    @ExceptionHandler(CategoryOperationException.class)
+    public ResponseEntity<Map<String, String>> handleCategoryOperation(CategoryOperationException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", "Silinmə rədd edildi");
+        error.put("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409 Conflict statusu uyğundur
+    }
     // 2. Ümumi Gözlənilməz Xətalar üçün (500)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorDto> handleGeneralException(Exception ex) {

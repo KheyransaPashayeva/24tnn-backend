@@ -12,6 +12,8 @@ import java.util.List;
 
 @Repository
 public interface NewsRepository extends JpaRepository<News, Long> {
+    // Bu metod kateqoriyaya bağlı xəbər olub-olmadığını yoxlayır
+    boolean existsByCategoryId(Long categoryId);
 
     // 1. Kateqoriyaya görə (Lazy Load)
     Page<News> findAllByCategoryId(Long categoryId, Pageable pageable);

@@ -9,6 +9,7 @@ package com.example.news24tnnapp.dao.repository;
  import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
+    boolean existsByCategoryId(Long categoryId);
 
     // Səhifələmə ilə brendə görə axtarış
     Page<Product> findByCategoryIdAndBrand(Long categoryId, String brand, Pageable pageable);

@@ -2,6 +2,9 @@ package com.example.news24tnnapp.service.impl;
 
 import com.example.news24tnnapp.dao.entity.Category;
 import com.example.news24tnnapp.dao.repository.CategoryRepository;
+import com.example.news24tnnapp.dao.repository.NewsRepository;
+import com.example.news24tnnapp.dao.repository.ProductRepository;
+import com.example.news24tnnapp.exception.CategoryOperationException;
 import com.example.news24tnnapp.exception.CategoryNotFoundException;
 import com.example.news24tnnapp.mapper.CategoryMapper;
 import com.example.news24tnnapp.model.request.CategoryRequest;
@@ -19,6 +22,9 @@ public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
+    private final NewsRepository newsRepository;
+    private final ProductRepository productRepository;
+
     @Override
     @Transactional
     public CategoryResponse createCategory(CategoryRequest request) {
@@ -84,12 +90,32 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public void deleteCategory(Long id) {
-        if (!categoryRepository.existsById(id)) {
-            throw new CategoryNotFoundException("Silinəcək kateqoriya tapılmadı! ID: " + id);
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException("Kateqoriya tapılmadı! ID: " + id));
+
+        // Kateqoriya adını mesajda göstərmək üçün (məsələn 'az' dili)
+        String catName = category.getName().getOrDefault("az", "Adsız kateqoriya");
+
+        // 1. Alt kateqoriya yoxlaması
+        if (categoryRepository.existsByParentId(id)) {
+            throw new CategoryOperationException(
+                    String.format("'%s' kateqoriyasını silmək olmaz: Alt kateqoriyaları mövcuddur!", catName));
         }
-        // QEYD: Əgər bu kateqoriyanın alt kateqoriyaları varsa,
-        // Verilənlər bazasından asılı olaraq xəta verə bilər (ConstraintViolation).
-        categoryRepository.deleteById(id);
+
+        // 2. Xəbər yoxlaması
+        if (newsRepository.existsByCategoryId(id)) {
+            throw new CategoryOperationException(
+                    String.format("'%s' kateqoriyasına aid xəbərlər var!", catName));
+        }
+
+        // 3. Məhsul yoxlaması
+        if (productRepository.existsByCategoryId(id)) {
+            throw new CategoryOperationException(
+                    String.format("'%s' kateqoriyasına aid məhsullar var!", catName));
+        }
+
+        categoryRepository.delete(category);
+
     }
 
     @Override
