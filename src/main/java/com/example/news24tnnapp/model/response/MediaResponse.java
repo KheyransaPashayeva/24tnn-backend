@@ -13,4 +13,6 @@ public class MediaResponse {
     private Long id;
     private String fileUrl;
     private String fileType; // Məsələn: IMAGE və ya VIDEO
+    private String title;
+    private boolean isCover;
 }

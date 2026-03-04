@@ -19,6 +19,7 @@ public class Media {
     private String fileName;
     private String fileUrl; // Buludda (S3) və ya serverdə olan tam link
     private String fileType; // image/jpeg, video/mp4 və s.
+    private String title;
     @Builder.Default
     private boolean isCover = false; // Əsas şəkil olub-olmaması
 
