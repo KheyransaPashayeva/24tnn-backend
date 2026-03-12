@@ -25,4 +25,6 @@ public class AdvertisementController {
     ) {
         return ResponseEntity.ok(advertisementService.createAd(logo, title, targetUrl));
     }
+
+
 }
